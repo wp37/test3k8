@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ezteach Quiz - Kiểm Tra 15 Phút Lần 3 - Tiếng Anh 8</title>
+    <meta name="description" content="Bài kiểm tra 15 phút lần 3 - Tiếng Anh 8 Global Success (Unit 7, 8, 9 & Review 3)">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 'inter': ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+        }
+
+        .option-btn {
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover:not(.selected) {
+            transform: translateX(8px);
+            border-color: #0ea5e9;
+            background-color: #f0f9ff;
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #0ea5e9 0%, #6366f1 50%, #8b5cf6 100%);
+        }
+
+        .score-circle {
+            background: conic-gradient(#0ea5e9 var(--score-percent), #e5e7eb 0deg);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: fall 3s linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+
+        .timer-warning {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .reading-passage {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid #0ea5e9;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.75rem;
+            font-style: italic;
+            line-height: 1.8;
+        }
+
+        .reading-passage-2 {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid #f59e0b;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.75rem;
+            font-style: italic;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900">
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-20 left-10 w-72 h-72 bg-sky-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl animate-pulse"></div>
+    </div>
+
+    <div class="relative z-10 container mx-auto px-4 py-8 max-w-2xl">
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-lg px-6 py-3 rounded-full mb-4">
+                <span class="text-3xl">📘</span>
+                <span class="text-white font-bold text-lg">Ezteach</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-2">
+                Kiểm Tra <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">15 Phút Lần 3</span>
+            </h1>
+            <p class="text-sky-200 text-sm">Tiếng Anh 8 Global Success - Unit 7, 8, 9 & Review 3</p>
+        </header>
+
+        <!-- Locked Screen -->
+        <section id="lockedScreen" class="hidden">
+            <div class="glass-card rounded-3xl shadow-2xl overflow-hidden">
+                <div class="bg-gradient-to-br from-gray-600 to-gray-800 p-8 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-full mb-4">
+                        <span class="text-4xl">🔒</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-2">Bài kiểm tra chưa mở</h2>
+                    <p class="text-gray-200">Vui lòng quay lại đúng giờ</p>
+                </div>
+                <div class="p-8 text-center">
+                    <div class="bg-sky-50 rounded-2xl p-6 mb-6">
+                        <div class="text-lg text-gray-600 mb-2">⏰ Thời gian mở bài:</div>
+                        <div class="text-3xl font-extrabold text-sky-600 mb-2">19:00 - Thứ Bảy</div>
+                        <div class="text-xl font-bold text-indigo-600">21/03/2026</div>
+                    </div>
+                    <div id="countdownToOpen" class="text-gray-600">
+                        <div class="text-sm mb-2">Còn lại:</div>
+                        <div id="countdownDisplay" class="text-2xl font-bold text-sky-600">--:--:--</div>
+                    </div>
+                    <div class="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                        <p class="text-amber-800 text-sm">
+                            <span class="font-bold">⚠️ Lưu ý:</span> Bài kiểm tra chỉ mở trong <strong>15 phút</strong>.
+                            Hãy quay lại đúng giờ!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Expired Screen -->
+        <section id="expiredScreen" class="hidden">
+            <div class="glass-card rounded-3xl shadow-2xl overflow-hidden">
+                <div class="bg-gradient-to-br from-red-500 to-red-700 p-8 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-full mb-4">
+                        <span class="text-4xl">⏰</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-2">Đã hết thời gian</h2>
+                    <p class="text-red-100">Bài kiểm tra đã đóng</p>
+                </div>
+                <div class="p-8 text-center">
+                    <p class="text-gray-600 mb-4">Thời gian làm bài đã kết thúc.</p>
+                    <p class="text-gray-600">Vui lòng liên hệ giáo viên nếu bạn có lý do chính đáng.</p>
+                    <div class="mt-6 flex gap-3 justify-center">
+                        <a href="https://zalo.me/0914666040"
+                            class="px-6 py-3 bg-blue-500 text-white font-semibold rounded-xl hover:bg-blue-600 transition-all">💬
+                            Liên hệ Zalo</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Completed Screen -->
+        <section id="completedScreen" class="hidden">
+            <div class="glass-card rounded-3xl shadow-2xl overflow-hidden">
+                <div class="bg-gradient-to-br from-emerald-500 to-teal-600 p-8 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-full mb-4">
+                        <span class="text-4xl">✅</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-2">Bạn đã hoàn thành bài kiểm tra</h2>
+                    <p class="text-emerald-100">Mỗi học sinh chỉ được làm bài 1 lần</p>
+                </div>
+                <div class="p-8 text-center">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+                        <p class="text-blue-800 text-sm">
+                            📋 Kết quả của bạn đã được ghi nhận. Vui lòng liên hệ giáo viên nếu có thắc mắc.
+                        </p>
+                    </div>
+                    <div class="mt-6 flex gap-3 justify-center">
+                        <a href="https://zalo.me/0914666040"
+                            class="px-6 py-3 bg-blue-500 text-white font-semibold rounded-xl hover:bg-blue-600 transition-all">💬
+                            Liên hệ Zalo</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Start Screen -->
+        <section id="startScreen" class="hidden">
+            <div class="glass-card rounded-3xl shadow-2xl overflow-hidden">
+                <div class="gradient-bg p-8 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-full mb-4">
+                        <span class="text-4xl">📘</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-2">Sẵn sàng kiểm tra?</h2>
+                    <p class="text-sky-100">20 câu hỏi • 15 phút</p>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="text-center p-4 bg-sky-50 rounded-2xl">
+                            <div class="text-2xl mb-1">📝</div>
+                            <div class="text-2xl font-bold text-sky-600">20</div>
+                            <div class="text-xs text-gray-500">Câu hỏi</div>
+                        </div>
+                        <div class="text-center p-4 bg-indigo-50 rounded-2xl">
+                            <div class="text-2xl mb-1">⏱️</div>
+                            <div class="text-2xl font-bold text-indigo-600">15</div>
+                            <div class="text-xs text-gray-500">Phút</div>
+                        </div>
+                        <div class="text-center p-4 bg-pink-50 rounded-2xl">
+                            <div class="text-2xl mb-1">🎯</div>
+                            <div class="text-2xl font-bold text-pink-600">10</div>
+                            <div class="text-xs text-gray-500">Điểm tối đa</div>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+                        <p class="text-amber-800 text-sm">
+                            <span class="font-bold">⚠️ Lưu ý:</span> Bạn chỉ được làm bài kiểm tra <strong>1 lần duy
+                                nhất</strong>. Đáp
+                            án sẽ được giáo viên thông báo sau.
+                        </p>
+                    </div>
+                    <form id="studentForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">👤 Họ và tên học sinh</label>
+                            <input type="text" id="studentName" required
+                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-gray-700"
+                                placeholder="Nhập họ và tên...">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">🏫 Lớp</label>
+                            <input type="text" id="studentClass" required
+                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-gray-700"
+                                placeholder="Ví dụ: 8A1">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">📱 Số điện thoại phụ huynh
+                                <span class="text-red-500">*</span></label>
+                            <input type="tel" id="parentPhone" required pattern="[0-9]{10,11}"
+                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-gray-700"
+                                placeholder="Nhập SĐT cha/mẹ (VD: 0912345678)">
+                            <p class="text-xs text-gray-500 mt-1">Kết quả sẽ được gửi đến phụ huynh để xác nhận</p>
+                        </div>
+                        <button type="submit"
+                            class="w-full py-4 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all">
+                            🚀 Bắt đầu làm bài
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quizScreen" class="hidden">
+            <div class="glass-card rounded-2xl p-4 mb-4 shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">⏱️</span>
+                        <span class="text-gray-600 font-medium">Thời gian còn lại:</span>
+                    </div>
+                    <div id="timerDisplay" class="text-2xl font-bold text-sky-600">15:00</div>
+                </div>
+                <div class="mt-3 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div id="timerBar"
+                        class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-1000"
+                        style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 mb-6 shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-sky-500 to-indigo-500 rounded-full flex items-center justify-center text-white font-bold"
+                            id="qNum">1</div>
+                        <div>
+                            <div class="text-sm text-gray-500">Câu hỏi</div>
+                            <div class="font-bold text-gray-800"><span id="currentQ">1</span>/20</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-500" id="dispName">Học sinh</div>
+                        <div class="text-xs text-sky-600 font-medium" id="dispClass">Lớp 8</div>
+                    </div>
+                </div>
+                <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full progress-bar rounded-full transition-all duration-500"
+                        style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Reading Passage 1 - Corner Shop (shown for questions 11-15) -->
+            <div id="readingPassage1Container" class="hidden glass-card rounded-2xl p-4 mb-4 shadow-lg">
+                <div class="text-sm font-semibold text-sky-600 mb-2">📖 Đọc đoạn văn sau và chọn từ thích hợp điền vào chỗ trống (câu 11-15):</div>
+                <div class="reading-passage">
+                    "A corner shop or a convenience shop is a British tradition. It is a small <strong>(11) ______</strong> shop. We can find a corner shop at the end of a local street in many neighbourhoods in towns and cities across the UK. The corner shop sells all kinds of household goods and simple food and drinks like snacks, groceries, coffee, soft drinks. It <strong>(12) ______</strong> sells newspapers, magazines, and cigarettes. Convenience stores are originally from America. They are like the British corner shops. The only <strong>(13) ______</strong> is that convenience stores are often open 24 hours. Probably the most well-known convenience store is 7-Eleven. You can find a convenience store at any residential <strong>(14) ______</strong>, a filling station, a railway station, or alongside a busy road. Today, there are convenience stores all over the world. Each country has its own <strong>(15) ______</strong> of convenience stores as well as the global brand 7-Eleven."
+                </div>
+            </div>
+
+            <!-- Reading Passage 2 - Landslides (shown for questions 16-20) -->
+            <div id="readingPassage2Container" class="hidden glass-card rounded-2xl p-4 mb-4 shadow-lg">
+                <div class="text-sm font-semibold text-amber-600 mb-2">📖 Đọc đoạn văn sau và chọn đáp án đúng (câu 16-20):</div>
+                <div class="reading-passage-2">
+                    "<strong>Landslides</strong> are the mass movement of rocks or earth down a slope. Landslides occur more frequently in some mountainous areas. They may come suddenly after a storm or heavy rain. When you hear a warning about a landslide in your area, you should do the following:<br><br>
+                    • Follow the instructions about emergency given by authorities.<br>
+                    • Go to a public shelter if you feel it is unsafe to remain in your home.<br>
+                    • Listen to unusual sounds, such as trees cracking, or rocks knocking together.<br>
+                    • Stay away from the slide area. There may be a danger of additional slides.<br>
+                    • Watch for flooding, which may occur after a landslide.<br>
+                    • Stay cautious after the storm. Don't do the clean-up until the storm is over."
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl shadow-2xl overflow-hidden" id="questionCard">
+                <div class="p-6 md:p-8">
+                    <div class="flex items-start gap-4 mb-6">
+                        <div class="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-sky-500 to-indigo-500 rounded-2xl flex items-center justify-center text-white font-bold text-lg shadow-lg"
+                            id="qBadge">1</div>
+                        <p id="questionText"
+                            class="text-lg md:text-xl font-semibold text-gray-800 leading-relaxed pt-2">Loading...</p>
+                    </div>
+                    <div id="optionsContainer" class="space-y-3"></div>
+                </div>
+                <div class="px-6 md:px-8 pb-6 md:pb-8">
+                    <div class="flex gap-3">
+                        <button id="prevBtn"
+                            class="flex-1 py-3 px-6 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+                            disabled>← Trước</button>
+                        <button id="nextBtn"
+                            class="flex-1 py-3 px-6 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all">Tiếp
+                            →</button>
+                        <button id="submitBtn"
+                            class="hidden flex-1 py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold rounded-xl hover:shadow-lg transition-all">✓
+                            Nộp bài</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 mt-6 shadow-lg">
+                <div class="text-sm text-gray-500 mb-3 font-medium">Điều hướng câu hỏi:</div>
+                <div id="questionNav" class="flex flex-wrap gap-2"></div>
+            </div>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="resultScreen" class="hidden">
+            <div class="glass-card rounded-3xl shadow-2xl overflow-hidden">
+                <div id="resultHeader" class="p-8 text-center gradient-bg">
+                    <div class="relative inline-block mb-4">
+                        <div class="w-32 h-32 rounded-full score-circle flex items-center justify-center"
+                            style="--score-percent: 0deg;">
+                            <div class="w-28 h-28 bg-white rounded-full flex flex-col items-center justify-center">
+                                <span id="scoreDisplay" class="text-4xl font-extrabold text-sky-600">0</span>
+                                <span class="text-gray-400 text-sm">/10 điểm</span>
+                            </div>
+                        </div>
+                    </div>
+                    <h2 id="resultTitle" class="text-2xl font-bold text-white mb-2">Kết quả</h2>
+                    <p id="resultMessage" class="text-sky-100">Đang tính điểm...</p>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="text-center p-4 bg-emerald-50 rounded-2xl border-2 border-emerald-100">
+                            <div class="text-2xl mb-1">✅</div>
+                            <div id="correctCount" class="text-2xl font-bold text-emerald-600">0</div>
+                            <div class="text-xs text-gray-500">Đúng</div>
+                        </div>
+                        <div class="text-center p-4 bg-red-50 rounded-2xl border-2 border-red-100">
+                            <div class="text-2xl mb-1">❌</div>
+                            <div id="incorrectCount" class="text-2xl font-bold text-red-500">0</div>
+                            <div class="text-xs text-gray-500">Sai</div>
+                        </div>
+                        <div class="text-center p-4 bg-sky-50 rounded-2xl border-2 border-sky-100">
+                            <div class="text-2xl mb-1">📊</div>
+                            <div id="percentDisplay" class="text-2xl font-bold text-sky-600">0%</div>
+                            <div class="text-xs text-gray-500">Tỷ lệ</div>
+                        </div>
+                    </div>
+                    <div id="submitStatus" class="text-center mb-4 py-2 px-4 rounded-lg text-sm font-medium"></div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+                        <p class="text-blue-800 text-sm text-center">
+                            📋 Đáp án chi tiết sẽ được giáo viên thông báo sau buổi kiểm tra.
+                        </p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4">
+                        <p class="text-emerald-800 text-sm text-center">
+                            📱 Kết quả đã được gửi về số điện thoại phụ huynh: <strong id="resultPhone">---</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-8 text-sky-300/60 text-sm">
+            <p>© 2026 Ezteach - Thầy Võ Ngọc Tùng</p>
+            <p class="mt-1">
+                <a href="https://zalo.me/0914666040" class="hover:text-sky-300">💬 Zalo</a>
+                <span class="mx-2">•</span>
+                <a href="https://facebook.com/vongoctungthcs" class="hover:text-sky-300">📘 Facebook</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ╔════════════════════════════════════════════════════════════════╗
+        // ║                     CẤU HÌNH BÀI KIỂM TRA                      ║
+        // ║        Giữa Kỳ 2 - Tiếng Anh 8 Global Success                  ║
+        // ║              Unit 7, 8, 9 & Review 3                            ║
+        // ╚════════════════════════════════════════════════════════════════╝
+
+        // ===== 1. GOOGLE SHEETS URL =====
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxyZufGm-he8l49yfZgY4DPJxGcsPZKpEgPuBV7C9rbSRKEVx5v1IwalDheAwUIE6Em/exec';
+
+        // ===== 2. THỜI GIAN LÀM BÀI =====
+        const QUIZ_TIME = 15 * 60; // 15 phút
+        const TIMER_ENABLED = true; // Bật timer 15 phút
+
+        // ===== 3. KHÓA THỜI GIAN LÀM BÀI =====
+        const SCHEDULE_ENABLED = true; // Khóa thời gian: 19h thứ 7 ngày 21/03/2026
+        const OPEN_TIME = new Date('2026-03-21T19:00:00+07:00');
+        const CLOSE_TIME = new Date('2026-03-21T19:15:00+07:00');
+
+        // ===== 4. CHỈ CHO LÀM 1 LẦN =====
+        const QUIZ_ID = 'quiz-grade8-midterm2-v1';
+        const ONE_TIME_ONLY = true;
+
+        // ╔════════════════════════════════════════════════════════════════╗
+        // ║  CÂU HỎI TRẮC NGHIỆM - DỮ LIỆU TỪ NOTEBOOKLM               ║
+        // ║  20 câu: Giữa Kỳ 2 - Tiếng Anh 8 Global Success              ║
+        // ║  Phần 1: Pronunciation (1-2)                                   ║
+        // ║  Phần 2: Vocabulary (3-6)                                      ║
+        // ║  Phần 3: Grammar (7-10)                                        ║
+        // ║  Phần 4: Reading - Corner Shop gap-fill (11-15)                ║
+        // ║  Phần 5: Reading - Landslides comprehension (16-20) ★          ║
+        // ╚════════════════════════════════════════════════════════════════╝
+
+        const quizData = [
+            // ══════════════════════════════════════════════════════════
+            // PHẦN 1: PRONUNCIATION (Câu 1-2)
+            // Phát âm: consonant clusters /cl/, /bl/, /st/, /sp/
+            // ══════════════════════════════════════════════════════════
+            {
+                id: 1,
+                question: "Chọn từ có phần gạch chân phát âm KHÁC với các từ còn lại: clean, black, club, clear",
+                options: ["clean", "black", "club", "clear"],
+                correct: 1
+            },
+            {
+                id: 2,
+                question: "Chọn từ có phần gạch chân phát âm KHÁC với các từ còn lại: stall, spend, staff, store",
+                options: ["stall", "spend", "staff", "store"],
+                correct: 1
+            },
+
+            // ══════════════════════════════════════════════════════════
+            // PHẦN 2: VOCABULARY (Câu 3-6)
+            // Từ vựng: ecosystem, shopaholic, earthquake, single-use
+            // Unit 7: Environmental Protection
+            // Unit 8: Shopping
+            // Unit 9: Natural Disasters
+            // ══════════════════════════════════════════════════════════
+            {
+                id: 3,
+                question: "Many _________ are in danger because of pollution.",
+                options: ["ecosystems", "advertisements", "customers", "tornadoes"],
+                correct: 0
+            },
+            {
+                id: 4,
+                question: "She loves shopping so much. She's a real _________.",
+                options: ["customer", "shopaholic", "resident", "victim"],
+                correct: 1
+            },
+            {
+                id: 5,
+                question: "The _________ measured 7.0 on the Richter scale.",
+                options: ["tornado", "earthquake", "tsunami", "landslide"],
+                correct: 1
+            },
+            {
+                id: 6,
+                question: "We should reduce _________ products to protect the environment.",
+                options: ["single-use", "home-made", "on sale", "addicted"],
+                correct: 0
+            },
+
+            // ══════════════════════════════════════════════════════════
+            // PHẦN 3: GRAMMAR (Câu 7-10)
+            // Ngữ pháp: as soon as, adverbs of frequency,
+            // present simple for future, past continuous
+            // ══════════════════════════════════════════════════════════
+            {
+                id: 7,
+                question: "_________ they arrive, we'll have lunch.",
+                options: ["Until", "While", "As soon as", "Before"],
+                correct: 2
+            },
+            {
+                id: 8,
+                question: "My mother _________ shops at the supermarket. She goes there every weekend.",
+                options: ["never", "rarely", "always", "sometimes"],
+                correct: 2
+            },
+            {
+                id: 9,
+                question: "The train _________ at 4:30, so we still have time.",
+                options: ["leave", "leaves", "will leave", "is leaving"],
+                correct: 1
+            },
+            {
+                id: 10,
+                question: "While I _________ to school, it started to rain.",
+                options: ["walk", "walked", "was walking", "am walking"],
+                correct: 2
+            },
+
+            // ══════════════════════════════════════════════════════════
+            // PHẦN 4: READING - Corner Shop (Câu 11-15)
+            // Gap-fill: retail, also, difference, area, brand
+            // ══════════════════════════════════════════════════════════
+            {
+                id: 11,
+                question: "It is a small (11) _________ shop.",
+                options: ["retail", "wholesale", "online", "discount"],
+                correct: 0,
+                isReading1: true
+            },
+            {
+                id: 12,
+                question: "It (12) _________ sells newspapers, magazines, and cigarettes.",
+                options: ["too", "also", "either", "neither"],
+                correct: 1,
+                isReading1: true
+            },
+            {
+                id: 13,
+                question: "The only (13) _________ is that convenience stores are often open 24 hours.",
+                options: ["difference", "different", "differently", "differ"],
+                correct: 0,
+                isReading1: true
+            },
+            {
+                id: 14,
+                question: "You can find a convenience store at any residential (14) _________.",
+                options: ["area", "space", "room", "part"],
+                correct: 0,
+                isReading1: true
+            },
+            {
+                id: 15,
+                question: "Each country has its own (15) _________ of convenience stores.",
+                options: ["brand", "name", "mark", "label"],
+                correct: 0,
+                isReading1: true
+            },
+
+            // ══════════════════════════════════════════════════════════
+            // PHẦN 5: READING - Landslides (Câu 16-20)
+            // ★ Đọc hiểu nâng cao
+            // ══════════════════════════════════════════════════════════
+            {
+                id: 16,
+                question: "★ What is a landslide?",
+                options: [
+                    "The mass movement of rocks or earth down a slope.",
+                    "A huge funnel of wind.",
+                    "A large ocean wave.",
+                    "A heavy rain."
+                ],
+                correct: 0,
+                isReading2: true
+            },
+            {
+                id: 17,
+                question: "★ When do landslides often occur?",
+                options: [
+                    "After a sunny day.",
+                    "Suddenly after a storm or heavy rain.",
+                    "During a snowstorm.",
+                    "Before a flood."
+                ],
+                correct: 1,
+                isReading2: true
+            },
+            {
+                id: 18,
+                question: "★ What should you do if you feel it is unsafe to remain in your home?",
+                options: [
+                    "Stay in your room.",
+                    "Go to a public shelter.",
+                    "Stand near trees.",
+                    "Do the clean-up."
+                ],
+                correct: 1,
+                isReading2: true
+            },
+            {
+                id: 19,
+                question: "★ Why should you stay away from the slide area?",
+                options: [
+                    "Because it is noisy.",
+                    "Because there may be a danger of additional slides.",
+                    "Because you need to clean up.",
+                    "Because it is too crowded."
+                ],
+                correct: 1,
+                isReading2: true
+            },
+            {
+                id: 20,
+                question: "★ According to the passage, what should you NOT do after a landslide?",
+                options: [
+                    "Watch for flooding.",
+                    "Listen to unusual sounds.",
+                    "Do the clean-up before the storm is over.",
+                    "Follow instructions from authorities."
+                ],
+                correct: 2,
+                isReading2: true
+            }
+        ];
+
+        // ╔════════════════════════════════════════════════════════════════╗
+        // ║              KHÔNG CẦN SỬA CODE PHÍA DƯỚI                      ║
+        // ╚════════════════════════════════════════════════════════════════╝
+
+        // ===== STATE =====
+        let state = { name: '', className: '', parentPhone: '', current: 0, answers: {}, submitted: false };
+        let timeLeft = QUIZ_TIME;
+        let startTime = null;
+        let timerInterval = null;
+        let countdownInterval = null;
+
+        // ===== DOM =====
+        const $ = id => document.getElementById(id);
+        const lockedScreen = $('lockedScreen');
+        const expiredScreen = $('expiredScreen');
+        const completedScreen = $('completedScreen');
+        const startScreen = $('startScreen');
+        const quizScreen = $('quizScreen');
+        const resultScreen = $('resultScreen');
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            if (ONE_TIME_ONLY && checkCompleted()) {
+                showScreen('completed');
+                return;
+            }
+            checkSchedule();
+            $('studentForm').onsubmit = handleStart;
+            $('prevBtn').onclick = () => navigate(-1);
+            $('nextBtn').onclick = () => navigate(1);
+            $('submitBtn').onclick = handleSubmit;
+        });
+
+        // ===== CHECK COMPLETED =====
+        function checkCompleted() {
+            return localStorage.getItem(QUIZ_ID + '_completed') === 'true';
+        }
+
+        function markCompleted() {
+            localStorage.setItem(QUIZ_ID + '_completed', 'true');
+            localStorage.setItem(QUIZ_ID + '_completedAt', new Date().toISOString());
+        }
+
+        // ===== SCHEDULE CHECK =====
+        function checkSchedule() {
+            if (!SCHEDULE_ENABLED) { showScreen('start'); return; }
+            const now = new Date();
+            if (now < OPEN_TIME) { showScreen('locked'); startCountdown(); }
+            else if (now > CLOSE_TIME) { showScreen('expired'); }
+            else { showScreen('start'); }
+        }
+
+        function showScreen(screen) {
+            lockedScreen.classList.add('hidden');
+            expiredScreen.classList.add('hidden');
+            completedScreen.classList.add('hidden');
+            startScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+
+            if (screen === 'locked') lockedScreen.classList.remove('hidden');
+            else if (screen === 'expired') expiredScreen.classList.remove('hidden');
+            else if (screen === 'completed') completedScreen.classList.remove('hidden');
+            else if (screen === 'start') startScreen.classList.remove('hidden');
+            else if (screen === 'quiz') quizScreen.classList.remove('hidden');
+            else if (screen === 'result') resultScreen.classList.remove('hidden');
+        }
+
+        function startCountdown() {
+            updateCountdown();
+            countdownInterval = setInterval(() => {
+                const now = new Date();
+                if (now >= OPEN_TIME) { clearInterval(countdownInterval); checkSchedule(); }
+                else { updateCountdown(); }
+            }, 1000);
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const diff = OPEN_TIME - now;
+            if (diff <= 0) return;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            let display = '';
+            if (days > 0) display += `${days} ngày `;
+            display += `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            $('countdownDisplay').textContent = display;
+        }
+
+        function handleStart(e) {
+            e.preventDefault();
+            if (SCHEDULE_ENABLED) {
+                const now = new Date();
+                if (now < OPEN_TIME || now > CLOSE_TIME) { checkSchedule(); return; }
+            }
+            state.name = $('studentName').value.trim();
+            state.className = $('studentClass').value.trim();
+            state.parentPhone = $('parentPhone').value.trim();
+            if (!state.name || !state.className) return alert('Vui lòng nhập đầy đủ thông tin!');
+            if (!state.parentPhone || !/^[0-9]{10,11}$/.test(state.parentPhone)) {
+                return alert('Vui lòng nhập số điện thoại phụ huynh hợp lệ (10-11 số)!');
+            }
+            $('dispName').textContent = state.name;
+            $('dispClass').textContent = 'Lớp ' + state.className;
+            initNav();
+            render();
+            startTime = new Date();
+            if (TIMER_ENABLED) { startTimer(); }
+            else { $('timerDisplay').textContent = '∞'; $('timerBar').style.width = '100%'; }
+            showScreen('quiz');
+        }
+
+        // ===== TIMER =====
+        function startTimer() {
+            timeLeft = QUIZ_TIME;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timerInterval); autoSubmit(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = $('timerDisplay');
+            display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            const percent = (timeLeft / QUIZ_TIME) * 100;
+            $('timerBar').style.width = percent + '%';
+            if (timeLeft <= 60) {
+                display.className = 'text-2xl font-bold text-red-600 timer-warning';
+                $('timerBar').className = 'h-full bg-gradient-to-r from-red-500 to-red-600 rounded-full transition-all duration-1000';
+            } else if (timeLeft <= 180) {
+                display.className = 'text-2xl font-bold text-amber-600';
+                $('timerBar').className = 'h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-1000';
+            }
+        }
+
+        function autoSubmit() {
+            if (state.submitted) return;
+            alert('⏰ Hết giờ! Bài làm của bạn đã được tự động nộp.');
+            state.submitted = true;
+            showResults();
+        }
+
+        function initNav() {
+            const nav = $('questionNav');
+            nav.innerHTML = '';
+            quizData.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-9 h-9 rounded-lg font-semibold text-sm border-2 border-gray-200 bg-white text-gray-600 hover:border-sky-400 hover:bg-sky-50 transition-all';
+                btn.textContent = i + 1;
+                btn.onclick = () => { state.current = i; render(); };
+                nav.appendChild(btn);
+            });
+        }
+
+        function updateNav() {
+            Array.from($('questionNav').children).forEach((btn, i) => {
+                btn.className = 'w-9 h-9 rounded-lg font-semibold text-sm border-2 transition-all ';
+                if (i === state.current) btn.className += 'bg-sky-600 text-white border-sky-600';
+                else if (state.answers[i] !== undefined) btn.className += 'bg-emerald-500 text-white border-emerald-500';
+                else btn.className += 'bg-white text-gray-600 border-gray-200 hover:border-sky-400 hover:bg-sky-50';
+            });
+        }
+
+        function render() {
+            const q = quizData[state.current];
+            const total = quizData.length;
+            $('qNum').textContent = state.current + 1;
+            $('qBadge').textContent = state.current + 1;
+            $('currentQ').textContent = state.current + 1;
+            $('questionText').textContent = q.question;
+            $('progressBar').style.width = ((state.current + 1) / total * 100) + '%';
+
+            // Show/hide reading passages
+            const reading1 = $('readingPassage1Container');
+            const reading2 = $('readingPassage2Container');
+            if (q.isReading1) { reading1.classList.remove('hidden'); } else { reading1.classList.add('hidden'); }
+            if (q.isReading2) { reading2.classList.remove('hidden'); } else { reading2.classList.add('hidden'); }
+
+            const container = $('optionsContainer');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full p-4 text-left rounded-xl border-2 border-gray-200 flex items-center gap-4 bg-white';
+                if (state.answers[state.current] === i) btn.classList.add('selected');
+                btn.innerHTML = `<span class="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-gray-600">${letters[i]}</span><span class="font-medium text-gray-700">${opt}</span>`;
+                btn.onclick = () => { if (!state.submitted) { state.answers[state.current] = i; render(); } };
+                container.appendChild(btn);
+            });
+
+            $('prevBtn').disabled = state.current === 0;
+            $('nextBtn').classList.toggle('hidden', state.current === total - 1);
+            $('submitBtn').classList.toggle('hidden', state.current !== total - 1);
+            updateNav();
+        }
+
+        function navigate(dir) {
+            const newIdx = state.current + dir;
+            if (newIdx >= 0 && newIdx < quizData.length) { state.current = newIdx; render(); }
+        }
+
+        function handleSubmit() {
+            const answered = Object.keys(state.answers).length;
+            if (answered < quizData.length && !confirm(`Bạn còn ${quizData.length - answered} câu chưa trả lời. Nộp bài?`)) return;
+            if (answered === quizData.length && !confirm('Bạn có chắc muốn nộp bài?')) return;
+            clearInterval(timerInterval);
+            state.submitted = true;
+            showResults();
+        }
+
+        function showResults() {
+            let correct = 0;
+            quizData.forEach((q, i) => { if (state.answers[i] === q.correct) correct++; });
+            const total = quizData.length;
+            const score = (correct / total * 10).toFixed(1);
+            const percent = Math.round(correct / total * 100);
+
+            $('scoreDisplay').textContent = score;
+            $('correctCount').textContent = correct;
+            $('incorrectCount').textContent = total - correct;
+            $('percentDisplay').textContent = percent + '%';
+            $('resultPhone').textContent = state.parentPhone;
+
+            setTimeout(() => {
+                document.querySelector('.score-circle').style.setProperty('--score-percent', (correct / total * 360) + 'deg');
+            }, 100);
+
+            const header = $('resultHeader');
+            let title, msg, gradient;
+            if (parseFloat(score) >= 9) { title = '🏆 Xuất sắc!'; msg = 'Tuyệt vời! Bạn đã làm chủ kiến thức!'; gradient = 'bg-gradient-to-br from-amber-400 to-orange-500'; createConfetti(); }
+            else if (parseFloat(score) >= 7) { title = '🌟 Giỏi lắm!'; msg = 'Kết quả rất tốt!'; gradient = 'bg-gradient-to-br from-emerald-400 to-teal-500'; }
+            else if (parseFloat(score) >= 5) { title = '👍 Khá tốt!'; msg = 'Cố gắng ôn tập thêm nhé!'; gradient = 'bg-gradient-to-br from-blue-400 to-indigo-500'; }
+            else { title = '💪 Cần cố gắng!'; msg = 'Hãy xem lại bài học và thử lại!'; gradient = 'bg-gradient-to-br from-pink-400 to-rose-500'; }
+
+            $('resultTitle').textContent = title;
+            $('resultMessage').textContent = msg;
+            header.className = 'p-8 text-center ' + gradient;
+
+            if (ONE_TIME_ONLY) markCompleted();
+            showScreen('result');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            sendToSheet(state.name, state.className, state.parentPhone, score);
+        }
+
+        function createConfetti() {
+            const colors = ['#0ea5e9', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#10b981', '#f59e0b'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+        async function sendToSheet(name, className, parentPhone, score) {
+            const status = $('submitStatus');
+            status.textContent = '⏳ Đang gửi kết quả...';
+            status.className = 'text-center mb-4 py-2 px-4 rounded-lg text-sm font-medium bg-blue-100 text-blue-700';
+            if (GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+                status.textContent = '⚠️ Chưa cấu hình Google Sheets';
+                status.className = 'text-center mb-4 py-2 px-4 rounded-lg text-sm font-medium bg-amber-100 text-amber-700';
+                return;
+            }
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST', mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, className, parentPhone, score })
+                });
+                status.textContent = '✅ Đã lưu kết quả thành công!';
+                status.className = 'text-center mb-4 py-2 px-4 rounded-lg text-sm font-medium bg-emerald-100 text-emerald-700';
+            } catch (e) {
+                status.textContent = '⚠️ Không thể lưu kết quả';
+                status.className = 'text-center mb-4 py-2 px-4 rounded-lg text-sm font-medium bg-amber-100 text-amber-700';
+            }
+        }
+    </script>
+</body>
+
+</html>
